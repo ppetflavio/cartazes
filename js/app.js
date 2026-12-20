@@ -236,23 +236,33 @@
     return `<article class="cartaz m-${m}" data-id="${it.id}" title="Clique para editar">${corpo}</article>`;
   }
 
-  // Ajuste fino por cartaz: o preço cabe na largura; a descrição ganha espaço
-  // reduzindo primeiro a própria fonte (até 4,4cqh) e depois o preço (até 75% do máximo).
+  // Ajuste fino por cartaz (funciona com qualquer fonte instalada, ex.: Century Gothic no Windows):
+  // 1) cada linha de uma só linha cabe na largura; 2) o preço cabe na largura;
+  // 3) a descrição cabe inteira, sem corte, e o rodapé fica sempre visível —
+  //    reduz primeiro a descrição (até 4,4cqh), depois o preço (até 70%), depois a descrição de novo.
   function ajustarFontes(raiz = document) {
     const max = MODELOS[estado.modelo].precoMax;
     const descMax = estado.modelo === 'liquida' ? 5.6 : 6.4;
     raiz.querySelectorAll('.cartaz[data-id]').forEach(c => {
-      const preco = c.querySelector('.p-preco'), desc = c.querySelector('.p-desc');
-      if (!preco || !desc) return;
+      const H = c.clientHeight / 100; if (!H) return;
+      const preco = c.querySelector('.p-preco'), desc = c.querySelector('.p-desc'), corpo = c.querySelector('.p-corpo');
+      // linhas únicas: encolhe proporcionalmente se passar da largura
+      c.querySelectorAll('.p-de,.p-un,.p-label,.p-rodape,.faixa,.lp-de,.validade,.p-cod,.desc-pct').forEach(el => {
+        el.style.fontSize = '';
+        if (el.scrollWidth > el.clientWidth + 1) {
+          const cq = parseFloat(getComputedStyle(el).fontSize) / H;
+          el.style.fontSize = (cq * el.clientWidth / el.scrollWidth * 0.97).toFixed(2) + 'cqh';
+        }
+      });
+      if (!preco || !desc || !corpo) return;
       let fp = max, fd = descMax;
       const set = () => { preco.style.setProperty('--fs-int', fp + 'cqh'); desc.style.fontSize = fd.toFixed(1) + 'cqh'; };
-      // tolerância: acentos (Ç, Ã) ultrapassam a caixa da linha sem cortar o texto
-      const descEstoura = () => desc.scrollHeight > desc.clientHeight + parseFloat(getComputedStyle(desc).fontSize) * 0.4;
+      const estoura = () => corpo.scrollHeight > corpo.clientHeight + 2 || c.scrollHeight > c.clientHeight + 2;
       set();
       while (preco.scrollWidth > preco.clientWidth + 1 && fp > 8) { fp -= 1; set(); }
-      while (descEstoura() && fd > 4.4) { fd -= 0.3; set(); }
-      while (descEstoura() && fp > max * 0.75) { fp -= 1; set(); }
-      while (descEstoura() && fd > 2.4) { fd -= 0.3; set(); }
+      while (estoura() && fd > 4.4) { fd -= 0.2; set(); }
+      while (estoura() && fp > max * 0.7) { fp -= 1; set(); }
+      while (estoura() && fd > 2.2) { fd -= 0.2; set(); }
     });
   }
 

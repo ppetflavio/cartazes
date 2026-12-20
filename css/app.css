@@ -8,7 +8,7 @@
   --texto:#221a2a;
   --suave:#75697f;
   --fonte-ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --fonte-cartaz:"Century Gothic","CenturyGothic","Poppins","AppleGothic",Arial,sans-serif;
+  --fonte-cartaz:"Century Gothic","CenturyGothic","URW Gothic","Poppins","AppleGothic",Arial,sans-serif;
   --fw:210mm; --fh:297mm;
 }
 *{box-sizing:border-box}
@@ -115,8 +115,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cartaz.vazio{cursor:default}
 .cartaz *{margin:0}
 .p-topo{display:block;width:100%;flex:0 0 auto}
-.p-corpo{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:1.5cqh 5cqw;min-height:0}
-.p-desc{font-weight:700;text-transform:uppercase;line-height:1.08;font-size:6.4cqh;max-height:19cqh;overflow:hidden;overflow-wrap:anywhere}
+.p-corpo{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:1.5cqh 5cqw;min-height:0;overflow:hidden}
+.p-desc{font-weight:700;text-transform:uppercase;line-height:1.12;font-size:6.4cqh;overflow-wrap:break-word;hyphens:manual}
 .p-cod{display:flex;justify-content:space-between;gap:2cqw;font-size:1.8cqh;color:#333;margin-top:1.2cqh;padding:0 2cqw}
 .p-de{font-weight:700;font-size:5.4cqh;line-height:1.1;white-space:nowrap}
 .p-label{font-weight:700;line-height:1}
@@ -124,7 +124,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .p-preco .rs{font-size:5.5cqh;letter-spacing:0;margin:2.5cqh 1cqw 0 0;line-height:1}
 .p-preco .int{font-size:var(--fs-int,30cqh)}
 .p-preco .cent{font-size:calc(var(--fs-int,30cqh)*.42);margin-top:.1em}
-.p-rodape{flex:0 0 auto;font-weight:800;letter-spacing:-.03em;line-height:1;padding:0 3cqw 3cqh}
+.p-rodape{flex:0 0 auto;font-weight:800;letter-spacing:-.03em;line-height:1.1;padding:.5cqh 3cqw 3cqh;white-space:nowrap}
+.p-de,.p-un,.p-label,.faixa,.lp-de,.validade{white-space:nowrap}
+.p-cod{white-space:nowrap}
 
 /* Super Oferta */
 .m-super .p-label{color:var(--vermelho);font-size:4.2cqh;text-align:left;padding-left:6cqw;margin-top:1cqh}
