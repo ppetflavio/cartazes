@@ -2,7 +2,7 @@
 // Obs.: proteção de uso interno (site estático), não substitui autenticação de servidor.
 (() => {
   'use strict';
-  const HASH = '417b039a48c21e9372928ec1b87409741315ae0d5eb4cbeaac11cad8209f9797';
+  const HASH = '16a38b0aa8a24d3f9a4878d0b0b56745460f5db211fc21268365e102448e0f28';
   const CHAVE = 'ppet.cartazes.acesso.v1';
   const DIAS = 30;
   const root = document.documentElement;
