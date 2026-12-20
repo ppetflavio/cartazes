@@ -257,7 +257,7 @@
       if (!preco || !desc || !corpo) return;
       let fp = max, fd = descMax;
       const set = () => { preco.style.setProperty('--fs-int', fp + 'cqh'); desc.style.fontSize = fd.toFixed(1) + 'cqh'; };
-      const estoura = () => corpo.scrollHeight > corpo.clientHeight + 2 || c.scrollHeight > c.clientHeight + 2;
+      const estoura = () => corpo.scrollHeight > corpo.clientHeight || c.scrollHeight > c.clientHeight + 1;
       set();
       while (preco.scrollWidth > preco.clientWidth + 1 && fp > 8) { fp -= 1; set(); }
       while (estoura() && fd > 4.4) { fd -= 0.2; set(); }
@@ -553,7 +553,9 @@
     if (EMBUTIDO) { toast('Nesta prévia a impressão é bloqueada. No link do GitHub Pages o botão abre a tela de PDF/impressão.', true); return; }
     window.print();
   });
-  addEventListener('beforeprint', () => ajustarFontes());
+  // Impressão sai em zoom 1: ajusta as fontes nessa escala e volta ao zoom da tela depois
+  addEventListener('beforeprint', () => { $('#zoomWrap').style.setProperty('--zoom', 1); ajustarFontes(); });
+  addEventListener('afterprint', () => aplicarZoom());
 
 
   // ================== Exportar imagem (PNG por folha) ==================
@@ -572,7 +574,7 @@
     try {
       toast('Gerando imagens…');
       const { domToPng } = await carregarShot();
-      estado.zoom = 1; aplicarZoom(); ajustarFontes();
+      estado.zoom = 1; $('#zoomWrap').style.setProperty('--zoom', 1); ajustarFontes();
       const folhas = [...document.querySelectorAll('#folhas .folha')];
       const data = new Date().toISOString().slice(0, 10);
       for (let i = 0; i < folhas.length; i++) {
@@ -592,7 +594,12 @@
 
   // ================== Zoom ==================
   const zoom = $('#zoom');
-  function aplicarZoom() { $('#zoomWrap').style.setProperty('--zoom', estado.zoom); zoom.value = estado.zoom; }
+  // O texto quebra linha de forma um pouco diferente em cada zoom: reajusta as fontes sempre que o zoom muda
+  let timerAjuste;
+  function aplicarZoom() {
+    $('#zoomWrap').style.setProperty('--zoom', estado.zoom); zoom.value = estado.zoom;
+    clearTimeout(timerAjuste); timerAjuste = setTimeout(() => ajustarFontes(), 120);
+  }
   function zoomAuto() {
     const f = FORMATOS[estado.formato];
     let [w, h] = PAPEL[estado.papel]; if (f.paisagem) [w, h] = [h, w];
@@ -612,8 +619,8 @@
   // ================== Início ==================
   montarSeletores();
   camposDoModelo();
-  render();
   zoomAuto();
+  render();
   iniciarBase();
   if (document.fonts?.ready) document.fonts.ready.then(() => ajustarFontes());
 })();
