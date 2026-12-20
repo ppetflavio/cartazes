@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2">
-<script src="js/acesso.js?v=2"></script>
+<link rel="stylesheet" href="css/app.css?v=3">
+<script src="js/acesso.js?v=3"></script>
 <style id="page-size">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
@@ -23,10 +23,14 @@
     </label>
     <p id="erroAcesso" class="erro-acesso" hidden>Senha incorreta.</p>
     <button class="btn primario" type="submit">Entrar</button>
+    <p class="credito">Desenvolvido por Inteligência de Mercado · Flavio Cruz</p>
   </form>
 </div>
 <header class="topbar">
-  <div class="marca">Cartazes <span>Popular Pet</span></div>
+  <div class="marca">
+    <img src="assets/logo-popularpet.webp" alt="Popular Pet" class="logo">
+    <div class="marca-txt"><strong>Gerador de Cartazes</strong><small>Desenvolvido por Inteligência de Mercado · Flavio Cruz</small></div>
+  </div>
   <div class="base-status" id="baseStatus" title="Base de produtos">Carregando base…</div>
   <button class="btn ghost" id="btnAtualizarBase" type="button" title="Recarregar a base de produtos da planilha publicada">↻ Base</button>
   <button class="btn ghost" id="btnImagem" type="button" title="Baixar cada folha como imagem PNG">🖼️ Imagem</button>
@@ -125,6 +129,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
