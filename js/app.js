@@ -3,6 +3,8 @@
 
   // ================== Configuração ==================
   const BASE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQmZOJGwXb0VoeBWFqP68Ek-wtKkhvnv7lynzD4SJ-O0-es_jjjb8dev7EAE-qk1A/pub?output=csv';
+  const BASE_FALLBACK_URL = 'produtos.csv';     // cópia local opcional (usada se a planilha publicada não responder)
+  const EMBUTIDO = window.self !== window.top;   // rodando dentro de um iframe (prévia)
   const BASE_TTL_H = 12;                       // recarrega a base automaticamente após 12h
   const SCREENSHOT_URL = new URL('js/vendor/modern-screenshot.mjs', document.baseURI).href;
   const SHEETJS_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
@@ -110,7 +112,8 @@
   async function baixarBase() {
     const btn = $('#btnAtualizarBase'); btn.disabled = true;
     try {
-      const r = await fetch(BASE_CSV_URL, { cache: 'no-store' });
+      let r = await fetch(BASE_CSV_URL, { cache: 'no-store' }).catch(() => null);
+      if (!r?.ok) r = await fetch(BASE_FALLBACK_URL, { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const csv = parseCSV(await r.text());
       const cab = csv.shift().map(norm);
@@ -454,7 +457,7 @@
   });
   $('#btnLimpar').addEventListener('click', () => {
     if (!estado.itens.length) return;
-    if (!confirm(`Remover os ${estado.itens.length} produtos da lista?`)) return;
+    if (!EMBUTIDO && !confirm(`Remover os ${estado.itens.length} produtos da lista?`)) return;
     estado.itens = []; salvarEstado(); limparForm(); render();
   });
 
@@ -537,6 +540,7 @@
     if (!estado.itens.length) { toast('A lista está vazia.', true); return; }
     const comErro = estado.itens.filter(it => validar(it));
     if (comErro.length) { toast(`${comErro.length} produto(s) com pendência (⚠️ na lista). Corrija antes de imprimir.`, true); return; }
+    if (EMBUTIDO) { toast('Nesta prévia a impressão é bloqueada. No link do GitHub Pages o botão abre a tela de PDF/impressão.', true); return; }
     window.print();
   });
   addEventListener('beforeprint', () => ajustarFontes());
@@ -552,6 +556,7 @@
     if (!estado.itens.length) { toast('A lista está vazia.', true); return; }
     const comErro = estado.itens.filter(it => validar(it));
     if (comErro.length) { toast(`${comErro.length} produto(s) com pendência (⚠️ na lista). Corrija antes de exportar.`, true); return; }
+    if (EMBUTIDO) { toast('Nesta prévia o download é bloqueado. No link do GitHub Pages as imagens são baixadas.', true); return; }
     const btn = $('#btnImagem'); btn.disabled = true;
     const zoomAnterior = estado.zoom;
     try {
