@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartazes · Popular Pet</title>
+<meta name="theme-color" content="#b32ca3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style id="page-size">@page{size:A4 portrait;margin:0}</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="marca">Cartazes <span>Popular Pet</span></div>
+  <div class="base-status" id="baseStatus" title="Base de produtos">Carregando base…</div>
+  <button class="btn ghost" id="btnAtualizarBase" type="button" title="Recarregar a base de produtos da planilha publicada">↻ Base</button>
+  <button class="btn ghost" id="btnImagem" type="button" title="Baixar cada folha como imagem PNG">🖼️ Imagem</button>
+  <button class="btn primario" id="btnImprimir" type="button" title="Abre a impressão: escolha Salvar como PDF ou a impressora">📄 PDF / Imprimir</button>
+</header>
+
+<main class="layout">
+  <aside class="painel" id="painel">
+
+    <section class="bloco">
+      <h2>1 · Formato</h2>
+      <div class="seg" id="formatos" role="radiogroup" aria-label="Formato"></div>
+      <div class="linha">
+        <label class="campo mini">Papel
+          <select id="papel">
+            <option value="A4">A4</option>
+            <option value="A3">A3</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="mostrarCodigo" checked> Mostrar código/EAN</label>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2>2 · Tipo de cartaz</h2>
+      <div class="modelos" id="modelos" role="radiogroup" aria-label="Tipo de cartaz"></div>
+    </section>
+
+    <section class="bloco">
+      <h2 id="tituloForm">3 · Adicionar produto</h2>
+      <form id="form" autocomplete="off" novalidate>
+        <div class="busca">
+          <label class="campo">SKU (código), EAN ou descrição
+            <input id="busca" type="search" placeholder="Ex.: 925, 7897348205319 ou golden adulto" enterkeyhint="search">
+          </label>
+          <ul class="sugestoes" id="sugestoes" role="listbox" hidden></ul>
+        </div>
+        <div id="avisoProduto" class="aviso" hidden></div>
+        <div class="grade">
+          <label class="campo">Código
+            <input name="codigo" inputmode="numeric" readonly tabindex="-1">
+          </label>
+          <label class="campo">EAN
+            <input name="ean" inputmode="numeric" readonly tabindex="-1">
+          </label>
+          <label class="campo full">Descrição no cartaz *
+            <textarea name="descricao" rows="2" maxlength="110" required></textarea>
+          </label>
+          <label class="campo" data-so="de">Preço DE (R$)
+            <input name="preco_de" inputmode="decimal" placeholder="0,00">
+          </label>
+          <label class="campo" data-so="leve">Leve (qtd.)
+            <input name="leve" type="number" min="2" max="99" value="2">
+          </label>
+          <label class="campo">
+            <span id="rotuloPor">Preço POR (R$) *</span>
+            <input name="preco_por" inputmode="decimal" placeholder="0,00" required>
+          </label>
+          <label class="campo" data-so="validade">Data de validade *
+            <input name="validade" type="date">
+          </label>
+          <label class="campo">Cópias
+            <input name="copias" type="number" min="1" max="99" value="1">
+          </label>
+          <div class="calc full" id="calcInfo" hidden></div>
+        </div>
+        <div class="acoes">
+          <button class="btn primario" type="submit" id="btnSalvar">Adicionar à lista</button>
+          <button class="btn ghost" type="button" id="btnCancelar" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="bloco">
+      <div class="cab-lista">
+        <h2>4 · Lista (<span id="qtdItens">0</span>)</h2>
+        <div class="acoes-lista">
+          <button class="btn ghost mini" id="btnImportar" type="button" title="Importar lista de uma planilha (.xlsx ou .csv)">Importar</button>
+          <button class="btn ghost mini" id="btnModelo" type="button" title="Baixar planilha modelo para importação">Modelo</button>
+          <button class="btn ghost mini perigo" id="btnLimpar" type="button">Limpar</button>
+        </div>
+      </div>
+      <input type="file" id="arquivo" accept=".xlsx,.xls,.csv" hidden>
+      <ol class="lista" id="lista"></ol>
+    </section>
+  </aside>
+
+  <section class="area-preview">
+    <div class="barra-preview">
+      <span id="infoFolhas">—</span>
+      <label class="zoom">Zoom <input type="range" id="zoom" min="0.2" max="1.2" step="0.05"></label>
+    </div>
+    <div class="zoom-wrap" id="zoomWrap"><div id="folhas"></div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
