@@ -16,6 +16,16 @@ html,body{margin:0}
 body{font-family:var(--fonte-ui);color:var(--texto);background:var(--cinza);-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 
+/* ---------- Tela de acesso ---------- */
+.acesso{display:none}
+.bloqueado body>*:not(.acesso){display:none!important}
+.bloqueado .acesso{display:grid;place-items:center;min-height:100vh;padding:16px;background:var(--roxo)}
+.acesso-card{background:#fff;border-radius:16px;padding:0 0 22px;width:min(360px,100%);overflow:hidden;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.acesso-card img{width:100%;display:block}
+.acesso-card h1{margin:0;text-align:center;font-size:22px;color:var(--roxo)}
+.acesso-card .campo,.acesso-card .btn,.acesso-card .erro-acesso{margin:0 22px}
+.erro-acesso{color:#c0182b;font-size:13px;font-weight:700}
+
 /* ---------- Barra superior ---------- */
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--roxo);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .marca{font-weight:800;font-size:18px;margin-right:auto;white-space:nowrap}

@@ -606,6 +606,9 @@
 
   $('#btnAtualizarBase').addEventListener('click', async () => { if (await baixarBase()) toast('Base de produtos atualizada'); });
 
+  // Após a tela de senha: a prévia estava oculta, então recalcula zoom e fontes
+  addEventListener('cartazes:liberado', () => { zoomAuto(); renderFolhas(); });
+
   // ================== Início ==================
   montarSeletores();
   camposDoModelo();

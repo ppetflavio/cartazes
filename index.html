@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="bloqueado">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,9 +10,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<script src="js/acesso.js"></script>
 <style id="page-size">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
+<div class="acesso" id="telaAcesso">
+  <form id="formAcesso" class="acesso-card" autocomplete="off">
+    <img src="assets/topo-preco-baixo.webp" alt="Popular Pet">
+    <h1>Cartazes</h1>
+    <label class="campo">Senha de acesso
+      <input id="senhaAcesso" type="password" autocomplete="current-password" required>
+    </label>
+    <p id="erroAcesso" class="erro-acesso" hidden>Senha incorreta.</p>
+    <button class="btn primario" type="submit">Entrar</button>
+  </form>
+</div>
 <header class="topbar">
   <div class="marca">Cartazes <span>Popular Pet</span></div>
   <div class="base-status" id="baseStatus" title="Base de produtos">Carregando base…</div>
