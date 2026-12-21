@@ -85,6 +85,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sugestoes li small{display:block;color:var(--suave);font-size:11px}
 .sugestoes li[aria-selected="true"],.sugestoes li:hover{background:#f6e8f4}
 .sugestoes li.vazia{cursor:default;color:var(--suave)}
+.livre{margin-top:8px}
+.sugestoes li.usar-livre{color:var(--roxo);font-weight:700}
 .aviso{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff6db;color:#7a5a00;font-size:12px;font-weight:600}
 .calc{font-size:12px;font-weight:600;color:var(--roxo-esc);background:#f6e8f4;border-radius:8px;padding:7px 10px}
 
@@ -157,6 +159,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .m-leve .p-label{font-size:6.2cqh;margin-top:1cqh;color:#111}
 .m-leve .p-preco{color:var(--vermelho)}
 .m-leve .p-rodape{color:var(--vermelho);font-size:7cqh}
+
+/* Tema Verão (Super Oferta e Leve + Pague): roxo e verde-limão da arte */
+.tema-verao{--verao-roxo:#850468;--verao-lima:#b5d400}
+.tema-verao .p-label,.tema-verao .p-preco,.tema-verao .p-rodape{color:var(--verao-roxo)}
+.tema-verao .p-preco .cent{color:var(--verao-roxo)}
+.tema-verao .p-rodape{text-shadow:.25cqh .25cqh 0 var(--verao-lima)}
 
 /* Liquida Pop (produto próximo ao vencimento) */
 .m-liquida .faixa{background:var(--vermelho);color:#fff;font-weight:800;font-size:2.7cqh;letter-spacing:.04em;padding:.9cqh 2cqw;line-height:1.1}

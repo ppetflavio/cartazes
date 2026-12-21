@@ -15,6 +15,8 @@
     super:   { nome: 'Super Oferta',   img: 'assets/topo-super-oferta.webp', campos: ['de'],             rotuloPor: 'Preço POR (R$) *', precoMax: 30 },
     preco:   { nome: 'Preço Baixo',    img: 'assets/topo-preco-baixo.webp',  campos: [],                 rotuloPor: 'Preço (R$) *',      precoMax: 32 },
     leve:    { nome: 'Leve + Pague -', img: 'assets/topo-leve-pague.webp',   campos: ['de', 'leve'],     rotuloPor: 'Preço total do kit (R$) *', precoMax: 26 },
+    superVerao: { nome: 'Super Oferta Verão',   img: 'assets/topo-super-oferta-verao.webp', base: 'super', tema: 'verao', campos: ['de'],         rotuloPor: 'Preço POR (R$) *',          precoMax: 30 },
+    leveVerao:  { nome: 'Leve + Pague - Verão', img: 'assets/topo-leve-pague-verao.webp',   base: 'leve',  tema: 'verao', campos: ['de', 'leve'], rotuloPor: 'Preço total do kit (R$) *', precoMax: 26 },
     liquida: { nome: 'Liquida Pop',    img: 'assets/topo-liquida-pop.webp',  campos: ['de', 'validade'], rotuloPor: 'Preço POR (R$) *', precoMax: 24 }
   };
   const FORMATOS = {
@@ -85,6 +87,7 @@
     { modelo: 'super', formato: 'a4', papel: 'A4', mostrarCodigo: true, zoom: null, itens: [] },
     (() => { try { return JSON.parse(localStorage.getItem(LS_ESTADO)) || {}; } catch { return {}; } })()
   );
+  if (!MODELOS[estado.modelo]) estado.modelo = 'super';
   const salvarEstado = () => localStorage.setItem(LS_ESTADO, JSON.stringify(estado));
   let editandoId = null;
 
@@ -175,8 +178,11 @@
     return a.join(' ');
   }
 
+  // Tipo-base do modelo: as versões sazonais (ex.: Verão) reaproveitam regras e layout do tipo original
+  const tipo = (m = estado.modelo) => MODELOS[m]?.base || m;
+
   // ================== Regras por modelo ==================
-  function validar(it, modelo = estado.modelo) {
+  function validar(it, modelo = tipo()) {
     if (!it.descricao) return 'Sem descrição';
     if (!(it.preco_por > 0)) return 'Sem preço';
     if (modelo === 'super' && !(it.preco_de > it.preco_por)) return 'DE deve ser maior que POR';
@@ -201,7 +207,7 @@
     return `<div class="p-cod"><span>Cód.: ${esc(it.ean)}</span><span>${esc(it.codigo)}</span></div>`;
   }
   function htmlCartaz(it) {
-    const m = estado.modelo, cfg = MODELOS[m];
+    const cfg = MODELOS[estado.modelo], m = tipo();
     const desc = `<h3 class="p-desc">${esc(it.descricao)}</h3>${htmlCod(it)}`;
     const topo = `<img class="p-topo" src="${cfg.img}" alt="">`;
     let corpo = '';
@@ -233,7 +239,7 @@
         <div class="faixa">PRODUTO PRÓXIMO AO VENCIMENTO</div>
         <div class="validade">DATA DE VALIDADE: <b>${dataBR(it.validade) || '__/__/____'}</b></div>`;
     }
-    return `<article class="cartaz m-${m}" data-id="${it.id}" title="Clique para editar">${corpo}</article>`;
+    return `<article class="cartaz m-${m}${cfg.tema ? ' tema-' + cfg.tema : ''}" data-id="${it.id}" title="Clique para editar">${corpo}</article>`;
   }
 
   // Ajuste fino por cartaz (funciona com qualquer fonte instalada, ex.: Century Gothic no Windows):
@@ -242,7 +248,7 @@
   //    reduz primeiro a descrição (até 4,4cqh), depois o preço (até 70%), depois a descrição de novo.
   function ajustarFontes(raiz = document) {
     const max = MODELOS[estado.modelo].precoMax;
-    const descMax = estado.modelo === 'liquida' ? 5.6 : 6.4;
+    const descMax = tipo() === 'liquida' ? 5.6 : 6.4;
     raiz.querySelectorAll('.cartaz[data-id]').forEach(c => {
       const H = c.clientHeight / 100; if (!H) return;
       const preco = c.querySelector('.p-preco'), desc = c.querySelector('.p-desc'), corpo = c.querySelector('.p-corpo');
@@ -292,7 +298,7 @@
     $('#qtdItens').textContent = estado.itens.length;
     $('#lista').innerHTML = estado.itens.length ? estado.itens.map(it => {
       const erro = validar(it);
-      const preco = estado.modelo === 'leve' ? `Leve ${it.leve} por R$ ${brl(it.preco_por)}` : `${it.preco_de && estado.modelo !== 'preco' ? `De ${brl(it.preco_de)} · ` : ''}Por ${brl(it.preco_por || 0)}`;
+      const preco = tipo() === 'leve' ? `Leve ${it.leve} por R$ ${brl(it.preco_por)}` : `${it.preco_de && tipo() !== 'preco' ? `De ${brl(it.preco_de)} · ` : ''}Por ${brl(it.preco_por || 0)}`;
       return `<li data-id="${it.id}" class="${it.id === editandoId ? 'ativo' : ''}">
         <div class="nome">${erro ? '⚠️ ' : ''}${esc(it.descricao)}
           <small>${it.codigo ? 'Cód. ' + esc(it.codigo) + ' · ' : ''}${preco}${it.copias > 1 ? ' · ' + it.copias + ' cópias' : ''}${erro ? ' · <b style="color:#c0182b">' + esc(erro) + '</b>' : ''}</small>
@@ -340,16 +346,16 @@
     const cfg = MODELOS[estado.modelo];
     form.querySelectorAll('[data-so]').forEach(el => { el.hidden = !cfg.campos.includes(el.dataset.so); });
     $('#rotuloPor').textContent = cfg.rotuloPor;
-    F.validade.required = estado.modelo === 'liquida';
+    F.validade.required = tipo() === 'liquida';
     calcInfo();
   }
   function calcInfo() {
     const de = num(F.preco_de.value), por = num(F.preco_por.value), leve = parseInt(F.leve.value, 10);
     let txt = '';
-    if (estado.modelo === 'leve' && por && leve >= 2) {
+    if (tipo() === 'leve' && por && leve >= 2) {
       const un = por / leve;
       txt = `Sai R$ ${brl(un)} por unidade` + (de ? ` · economia de ${Math.round((1 - un / de) * 100)}% sobre o DE` : '');
-    } else if ((estado.modelo === 'super' || estado.modelo === 'liquida') && de && por) {
+    } else if ((tipo() === 'super' || tipo() === 'liquida') && de && por) {
       txt = de > por ? `Desconto de ${Math.round((1 - por / de) * 100)}% · economia de R$ ${brl(de - por)}` : '⚠️ O preço DE precisa ser maior que o POR';
     }
     $('#calcInfo').textContent = txt; $('#calcInfo').hidden = !txt;
@@ -362,8 +368,18 @@
     const av = avisosProduto(l);
     $('#avisoProduto').textContent = av; $('#avisoProduto').hidden = !av;
     $('#busca').value = ''; fecharSugestoes();
-    (estado.modelo === 'preco' ? F.preco_por : (MODELOS[estado.modelo].campos.includes('de') ? F.preco_de : F.preco_por)).focus();
+    (tipo() === 'preco' ? F.preco_por : (MODELOS[estado.modelo].campos.includes('de') ? F.preco_de : F.preco_por)).focus();
   }
+
+  // Cartaz sem SKU: descrição livre (ex.: "TODA LINHA DE AREIAS"), sem código/EAN
+  function modoLivre(texto = '') {
+    F.codigo.value = ''; F.ean.value = '';
+    $('#avisoProduto').hidden = true;
+    if (texto) F.descricao.value = texto.toUpperCase();
+    $('#busca').value = ''; fecharSugestoes();
+    F.descricao.focus(); F.descricao.select();
+  }
+  $('#btnLivre').addEventListener('click', () => modoLivre());
 
   function preencherForm(it) {
     editandoId = it.id;
@@ -423,9 +439,11 @@
     if (!busca.value.trim()) { fecharSugestoes(); return; }
     resultados = buscar(busca.value);
     idxSel = resultados.length ? 0 : -1;
-    sug.innerHTML = resultados.length
+    const txt = busca.value.trim();
+    const livre = /^\d+$/.test(txt) ? '' : `<li role="option" class="usar-livre" data-livre="1">✍️ Usar “${esc(txt.toUpperCase())}” como descrição genérica</li>`;
+    sug.innerHTML = (resultados.length
       ? resultados.map((l, i) => `<li role="option" data-i="${i}" aria-selected="${i === idxSel}">${esc(l[2])}<small>Cód. ${esc(l[0])} · EAN ${esc(l[1] || '—')} · ${esc(l[3])}</small></li>`).join('')
-      : `<li class="vazia">${base.linhas.length ? 'Nenhum produto encontrado. Você pode digitar a descrição manualmente.' : 'Base de produtos indisponível.'}</li>`;
+      : `<li class="vazia">${base.linhas.length ? 'Nenhum produto encontrado.' : 'Base de produtos indisponível.'}</li>`) + livre;
     sug.hidden = false;
   }
   busca.addEventListener('input', () => { clearTimeout(timerBusca); timerBusca = setTimeout(mostrarSugestoes, 120); });
@@ -435,6 +453,7 @@
       clearTimeout(timerBusca);
       if (sug.hidden) mostrarSugestoes();
       if (resultados[idxSel]) selecionarProduto(resultados[idxSel]);
+      else if (busca.value.trim() && !/^\d+$/.test(busca.value.trim())) modoLivre(busca.value.trim());
       return;
     }
     if (sug.hidden || !resultados.length) return;
@@ -447,6 +466,8 @@
     if (e.key === 'Escape') fecharSugestoes();
   });
   sug.addEventListener('mousedown', e => {
+    const livre = e.target.closest('li[data-livre]');
+    if (livre) { e.preventDefault(); modoLivre(busca.value.trim()); return; }
     const li = e.target.closest('li[data-i]'); if (!li) return;
     e.preventDefault(); selecionarProduto(resultados[+li.dataset.i]);
   });
@@ -518,7 +539,7 @@
           ean: prod ? prod[1] : '',
           descricao: String(o.descricao || (prod ? limparDesc(prod[2]) : '')).trim().toUpperCase(),
           preco_de: num(o.preco_de), preco_por: num(o.preco_por),
-          leve: parseInt(o.leve, 10) || (estado.modelo === 'leve' ? 2 : null),
+          leve: parseInt(o.leve, 10) || (tipo() === 'leve' ? 2 : null),
           validade: dataISO(o.validade),
           copias: Math.min(Math.max(parseInt(o.copias, 10) || 1, 1), 99)
         };
