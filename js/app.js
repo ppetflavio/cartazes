@@ -15,8 +15,8 @@
     super:   { nome: 'Super Oferta',   img: 'assets/topo-super-oferta.webp', campos: ['de'],             rotuloPor: 'Preço POR (R$) *', precoMax: 30 },
     preco:   { nome: 'Preço Baixo',    img: 'assets/topo-preco-baixo.webp',  campos: [],                 rotuloPor: 'Preço (R$) *',      precoMax: 32 },
     leve:    { nome: 'Leve + Pague -', img: 'assets/topo-leve-pague.webp',   campos: ['de', 'leve'],     rotuloPor: 'Preço total do kit (R$) *', precoMax: 26 },
-    superVerao: { nome: 'Super Oferta Verão',   img: 'assets/topo-super-oferta-verao.webp', base: 'super', tema: 'verao', campos: ['de'],         rotuloPor: 'Preço POR (R$) *',          precoMax: 30 },
-    leveVerao:  { nome: 'Leve + Pague - Verão', img: 'assets/topo-leve-pague-verao.webp',   base: 'leve',  tema: 'verao', campos: ['de', 'leve'], rotuloPor: 'Preço total do kit (R$) *', precoMax: 26 },
+    superVerao: { grupo: 'Verão', nome: 'Super Oferta Verão',   img: 'assets/topo-super-oferta-verao.webp', base: 'super', tema: 'verao', campos: ['de'],         rotuloPor: 'Preço POR (R$) *',          precoMax: 30 },
+    leveVerao:  { grupo: 'Verão', nome: 'Leve + Pague - Verão', img: 'assets/topo-leve-pague-verao.webp',   base: 'leve',  tema: 'verao', campos: ['de', 'leve'], rotuloPor: 'Preço total do kit (R$) *', precoMax: 26 },
     liquida: { nome: 'Liquida Pop',    img: 'assets/topo-liquida-pop.webp',  campos: ['de', 'validade'], rotuloPor: 'Preço POR (R$) *', precoMax: 24 }
   };
   const FORMATOS = {
@@ -263,7 +263,7 @@
       if (!preco || !desc || !corpo) return;
       let fp = max, fd = descMax;
       const set = () => { preco.style.setProperty('--fs-int', fp + 'cqh'); desc.style.fontSize = fd.toFixed(1) + 'cqh'; };
-      const estoura = () => corpo.scrollHeight > corpo.clientHeight || c.scrollHeight > c.clientHeight + 1;
+      const estoura = () => corpo.scrollHeight > corpo.clientHeight || c.scrollHeight > c.clientHeight + 1 || preco.scrollHeight > preco.clientHeight + 1;
       set();
       while (preco.scrollWidth > preco.clientWidth + 1 && fp > 8) { fp -= 1; set(); }
       while (estoura() && fd > 4.4) { fd -= 0.2; set(); }
@@ -316,8 +316,12 @@
 
   // ================== Seletores de modelo / formato ==================
   function montarSeletores() {
-    $('#modelos').innerHTML = Object.entries(MODELOS).map(([k, m]) =>
-      `<button type="button" class="modelo" role="radio" data-modelo="${k}" aria-checked="${k === estado.modelo}"><img src="${m.img}" alt=""><span>${m.nome}</span></button>`).join('');
+    // Agrupa os tipos por tema (Padrão primeiro, depois as campanhas sazonais)
+    const grupos = {};
+    for (const [k, m] of Object.entries(MODELOS)) (grupos[m.grupo || 'Padrão'] ||= []).push([k, m]);
+    $('#modelos').innerHTML = Object.entries(grupos).map(([g, itens]) =>
+      `<div class="grupo-modelos"><h3>${esc(g)}</h3><div class="grade-modelos">${itens.map(([k, m]) =>
+        `<button type="button" class="modelo" role="radio" data-modelo="${k}" aria-checked="${k === estado.modelo}"><img src="${m.img}" alt=""><span>${m.nome.replace(/ Verão$/, '')}</span></button>`).join('')}</div></div>`).join('');
     $('#formatos').innerHTML = Object.entries(FORMATOS).map(([k, f]) =>
       `<button type="button" role="radio" data-formato="${k}" aria-checked="${k === estado.formato}">${f.nome}<small>${f.sub}</small></button>`).join('');
     $('#papel').value = estado.papel;
