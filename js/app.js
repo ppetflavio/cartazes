@@ -263,7 +263,7 @@
       if (!preco || !desc || !corpo) return;
       let fp = max, fd = descMax;
       const set = () => { preco.style.setProperty('--fs-int', fp + 'cqh'); desc.style.fontSize = fd.toFixed(1) + 'cqh'; };
-      const estoura = () => corpo.scrollHeight > corpo.clientHeight || c.scrollHeight > c.clientHeight + 1 || preco.scrollHeight > preco.clientHeight + 1;
+      const estoura = () => corpo.scrollHeight > corpo.clientHeight || c.scrollHeight > c.clientHeight + 1;
       set();
       while (preco.scrollWidth > preco.clientWidth + 1 && fp > 8) { fp -= 1; set(); }
       while (estoura() && fd > 4.4) { fd -= 0.2; set(); }
